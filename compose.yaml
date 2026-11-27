@@ -1,74 +1,75 @@
 services:
 
-  mysql:
-    image: mysql:8.4
-    container_name: wawel-cinema-mysql
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: cinema-sqlserver
     restart: unless-stopped
 
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
-      MYSQL_DATABASE: wawel-cinema
-      MYSQL_USER: wawel-cinema_user
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      ACCEPT_EULA: "Y"
+      MSSQL_PID: Developer
+      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD}
 
     ports:
-      - "3307:3306"
+      - "1433:1433"
 
     volumes:
-      - mysql_data:/var/lib/mysql
+      - sqlserver_data:/var/opt/mssql
 
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
-      interval: 5s
+      test:
+        [ "CMD", "/opt/mssql-tools18/bin/sqlcmd", "-S", "localhost", "-U", "sa", "-P", "${MSSQL_SA_PASSWORD}", "-C", "-Q", "SELECT 1" ]
+      interval: 10s
       timeout: 5s
-      retries: 20
+      retries: 10
+      start_period: 30s
 
 
-  api:
-    container_name: cinema-api
+  # api:
+  #   container_name: cinema-api
 
-    build:
-      context: ./Backend/WawelCinema.Api
-      dockerfile: Dockerfile
+  #   build:
+  #     context: ./Backend/WawelCinema.Api
+  #     dockerfile: Dockerfile
 
-    restart: unless-stopped
+  #   restart: unless-stopped
 
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development
-      ASPNETCORE_URLS: http://+:8080
+  #   environment:
+  #     ASPNETCORE_ENVIRONMENT: Development
+  #     ASPNETCORE_URLS: http://+:8080
 
-      ConnectionStrings__CinemaDatabase: "Server=mysql;Port=3306;Database=cinema;User=cinema_user;Password=${MYSQL_PASSWORD}"
+  #     ConnectionStrings__CinemaDatabase: "Server=mysql;Port=3306;Database=cinema;User=cinema_user;Password=${MYSQL_PASSWORD}"
 
-    ports:
-      - "8080:8080"
+  #   ports:
+  #     - "8080:8080"
 
-    volumes:
-      - ./Backend/WawelCinema.Api:/app
+  #   volumes:
+  #     - ./Backend/WawelCinema.Api:/app
 
-    depends_on:
-      mysql:
-        condition: service_healthy
+  #   depends_on:
+  #     mysql:
+  #       condition: service_healthy
 
 
-  frontend:
-    container_name: cinema-frontend
+  # frontend:
+  #   container_name: cinema-frontend
 
-    build:
-      context: ./Frontend/cinema-booking-ui
-      dockerfile: Dockerfile
+  #   build:
+  #     context: ./Frontend/cinema-booking-ui
+  #     dockerfile: Dockerfile
 
-    restart: unless-stopped
+  #   restart: unless-stopped
 
-    ports:
-      - "4200:4200"
+  #   ports:
+  #     - "4200:4200"
 
-    volumes:
-      - ./Frontend/cinema-booking-ui:/app
-      - /app/node_modules
+  #   volumes:
+  #     - ./Frontend/cinema-booking-ui:/app
+  #     - /app/node_modules
 
-    depends_on:
-      - api
+  #   depends_on:
+  #     - api
 
 
 volumes:
-  mysql_data:
+  sqlserver_data:
