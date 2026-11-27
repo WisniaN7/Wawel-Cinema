@@ -1,0 +1,10 @@
+.env
+bin/
+obj/
+packages/
+node_modules/
+dist/
+.angular/
+
+riderModule.iml
+/_ReSharper.Caches/
