@@ -83,7 +83,6 @@ namespace WawelCinema.Migrations
                         .HasColumnType("int");
 
                     b.Property<string>("PosterUrl")
-                        .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateOnly>("ReleaseDate")

@@ -5,8 +5,9 @@ using WawelCinema.DTOs.Movies;
 using WawelCinema.Interfaces;
 using WawelCinema.Models;
 
-namespace WawelCinema.Tests;
+namespace WawelCinema.Tests.Controllers;
 
+[TestFixture]
 public class MoviesControllerTests {
     [Test]
     public async Task GetMovieById_WhenMovieExists_ReturnsOkResultWithMovieDTO() {

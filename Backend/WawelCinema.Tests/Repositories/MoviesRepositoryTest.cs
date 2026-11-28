@@ -1,0 +1,140 @@
+﻿using Microsoft.EntityFrameworkCore;
+using WawelCinema.Data;
+using WawelCinema.Models;
+using WawelCinema.Repositories;
+using WawelCinema.Tests.Infrastructure;
+
+namespace WawelCinema.Tests.Repositories;
+
+[TestFixture]
+public class MoviesRepositoryTest : SqlServerDatabaseFixture {
+    [SetUp]
+    public async Task ResetDatabaseAsync() {
+        await using ApplicationDBContext db = CreateDbContext();
+        await db.Database.EnsureDeletedAsync();
+        await db.Database.MigrateAsync();
+    }
+
+    [Test]
+    public async Task GetAllAsync_WhenMoviesExist_ReturnsAllMovies() {
+        await using ApplicationDBContext db = CreateDbContext();
+
+        var movie1 = new Movie {
+            Title = "Movie 1",
+            Description = "Description 1",
+            DurationMinutes = 120,
+            PosterUrl = new Uri("https://example.com/poster1.jpg"),
+            ReleaseDate = new DateOnly(2023, 1, 1)
+        };
+
+        var movie2 = new Movie {
+            Title = "Movie 2",
+            Description = "Description 2",
+            DurationMinutes = 90,
+            PosterUrl = new Uri("https://example.com/poster2.jpg"),
+            ReleaseDate = new DateOnly(2023, 2, 1)
+        };
+
+        await db.Movies.AddRangeAsync(movie1, movie2);
+        await db.SaveChangesAsync();
+
+        var repository = new MoviesRepository(db);
+        List<Movie> movies = await repository.GetAllAsync();
+
+        Assert.That(movies, Has.Count.EqualTo(2));
+        Assert.That(movies.Select(x => x.Title), Is.EqualTo(new[] { movie1.Title, movie2.Title }));
+    }
+
+    [Test]
+    public async Task GetByIdAsync_WhenMovieExists_ReturnsMovie() {
+        await using ApplicationDBContext db = CreateDbContext();
+
+        var movie = new Movie {
+            Title = "Movie 1",
+            Description = "Description 1",
+            DurationMinutes = 120,
+            PosterUrl = new Uri("https://example.com/poster1.jpg"),
+            ReleaseDate = new DateOnly(2023, 1, 1)
+        };
+
+        await db.Movies.AddAsync(movie);
+        await db.SaveChangesAsync();
+
+        var repository = new MoviesRepository(db);
+        Movie? retrievedMovie = await repository.GetByIdAsync(movie.Id);
+
+        Assert.That(retrievedMovie, Is.Not.Null);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(retrievedMovie.Id, Is.EqualTo(movie.Id));
+            Assert.That(retrievedMovie.Description, Is.EqualTo(movie.Description));
+            Assert.That(retrievedMovie.DurationMinutes, Is.EqualTo(movie.DurationMinutes));
+            Assert.That(retrievedMovie.PosterUrl, Is.EqualTo(movie.PosterUrl));
+            Assert.That(retrievedMovie.ReleaseDate, Is.EqualTo(movie.ReleaseDate));
+        }
+    }
+    
+    [Test]
+    public async Task GetByIdAsync_WhenMovieDoesNotExist_ReturnsNull() {
+        await using ApplicationDBContext db = CreateDbContext();
+
+        var repository = new MoviesRepository(db);
+        Movie? retrievedMovie = await repository.GetByIdAsync(999);
+
+        Assert.That(retrievedMovie, Is.Null);
+    }
+    
+    [Test]
+    public async Task CreateAsync_AddsMovieToDatabase() {
+        await using ApplicationDBContext db = CreateDbContext();
+
+        var movie = new Movie {
+            Title = "New Movie",
+            Description = "Description 1",
+            DurationMinutes = 120,
+            PosterUrl = new Uri("https://example.com/poster1.jpg"),
+            ReleaseDate = new DateOnly(2023, 1, 1)
+        };
+
+        var repository = new MoviesRepository(db);
+        Movie createdMovie = await repository.CreateAsync(movie);
+
+        Assert.That(createdMovie.Id, Is.GreaterThan(0));
+
+        Movie? retrievedMovie = await db.Movies.FindAsync(createdMovie.Id);
+        Assert.That(retrievedMovie, Is.Not.Null);
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(retrievedMovie.Title, Is.EqualTo(movie.Title));
+            Assert.That(retrievedMovie.Description, Is.EqualTo(movie.Description));
+            Assert.That(retrievedMovie.DurationMinutes, Is.EqualTo(movie.DurationMinutes));
+            Assert.That(retrievedMovie.PosterUrl, Is.EqualTo(movie.PosterUrl));
+            Assert.That(retrievedMovie.ReleaseDate, Is.EqualTo(movie.ReleaseDate));
+        }
+    }
+    
+    [Test]
+    public async Task DeleteAsync_WhenMovieExists_DeletesMovie() {
+        await using ApplicationDBContext db = CreateDbContext();
+
+        var movie = new Movie {
+            Title = "Movie To Delete",
+            Description = "Description 1",
+            DurationMinutes = 120,
+            PosterUrl = new Uri("https://example.com/poster1.jpg"),
+            ReleaseDate = new DateOnly(2023, 1, 1)
+        };
+
+        await db.Movies.AddAsync(movie);
+        await db.SaveChangesAsync();
+
+        var repository = new MoviesRepository(db);
+        Movie? deletedMovie = await repository.DeleteAsync(movie.Id);
+
+        Assert.That(deletedMovie, Is.Not.Null);
+        Assert.That(deletedMovie.Id, Is.EqualTo(movie.Id));
+
+        Movie? retrievedMovie = await db.Movies.FindAsync(movie.Id);
+        Assert.That(retrievedMovie, Is.Null);
+    }
+}
