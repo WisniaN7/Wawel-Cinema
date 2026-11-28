@@ -23,7 +23,7 @@ services:
       timeout: 5s
       retries: 10
       start_period: 30s
-
+      
 
   api:
     container_name: cinema-api
@@ -32,19 +32,28 @@ services:
       context: ./Backend/WawelCinema.Api
       dockerfile: Dockerfile
 
-    restart: unless-stopped
+    working_dir: /app
+
+    command: dotnet watch run --no-launch-profile --verbosity normal
 
     environment:
       ASPNETCORE_ENVIRONMENT: Development
       ASPNETCORE_URLS: http://+:8080
+      DOTNET_USE_POLLING_FILE_WATCHER: "1"
+      DOTNET_WATCH_SUPPRESS_LAUNCH_BROWSER: "1"
+      DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "1"
 
-      ConnectionStrings__WawelCinemaDatabase: "Server=sqlserver,1433;Database=CinemaBooking;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+      ConnectionStrings__WawelCinemaDatabase: "Server=sqlserver,1433;Database=WawelCinema;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
 
     ports:
       - "8081:8080"
 
     volumes:
       - ./Backend/WawelCinema.Api:/app
+
+      - api_bin:/app/bin
+      - api_obj:/app/obj
+
 
     depends_on:
       sqlserver:
@@ -73,3 +82,5 @@ services:
 
 volumes:
   sqlserver_data:
+  api_bin:
+  api_obj:
