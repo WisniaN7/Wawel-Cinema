@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using WawelCinema.Data;
+using WawelCinema.Interfaces;
+using WawelCinema.Repositories;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -26,6 +28,8 @@ builder.Services.AddCors(options => {
         );
     }
 );
+
+builder.Services.AddScoped<IMovieRepository, MovieRepository>();
 
 WebApplication app = builder.Build();
 app.UseCors(ANGULAR_CORS_POLICY);

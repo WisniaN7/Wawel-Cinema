@@ -2,6 +2,7 @@
 using Microsoft.EntityFrameworkCore;
 using WawelCinema.Data;
 using WawelCinema.DTOs.Movies;
+using WawelCinema.Interfaces;
 using WawelCinema.Mappers;
 using WawelCinema.Models;
 
@@ -10,22 +11,22 @@ namespace WawelCinema.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class MoviesController : ControllerBase {
-    private readonly ApplicationDBContext _dbContext;
+    private readonly IMovieRepository _movieRepository;
 
-    public MoviesController(ApplicationDBContext dbContext) {
-        _dbContext = dbContext;
+    public MoviesController(IMovieRepository movieRepository) {
+        _movieRepository = movieRepository;
     }
 
     [HttpGet]
     public async Task<IActionResult> GetMovies() {
-        List<Movie> movies = await _dbContext.Movies.ToListAsync();
+        List<Movie> movies = await _movieRepository.GetAllAsync();
         IEnumerable<MovieDTO> moviesDTO = movies.Select(movie => movie.ToMovieDTO());
         return Ok(moviesDTO);
     }
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetMovieById([FromRoute] int id) {
-        Movie? movie = await _dbContext.Movies.FindAsync(id);
+        Movie? movie = await _movieRepository.GetByIdAsync(id);
 
         if (movie is null)
             return NotFound();
@@ -36,37 +37,19 @@ public class MoviesController : ControllerBase {
     [HttpPost]
     public async Task<IActionResult> CreateMovie([FromBody] CreateMovieRequestDTO createMovieRequestDTO) {
         var movie = createMovieRequestDTO.ToMovie();
-        await _dbContext.Movies.AddAsync(movie);
-        await _dbContext.SaveChangesAsync();
+        await _movieRepository.CreateAsync(movie);
         return CreatedAtAction(nameof(GetMovieById), new { id = movie.Id }, movie.ToMovieDTO());
     }
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateMovie([FromRoute] int id, [FromBody] UpdateMovieRequestDTO updateMovieRequestDTO) {
-        Movie? movie = await _dbContext.Movies.FirstOrDefaultAsync(m => m.Id == id);
-
-        if (movie is null)
-            return NotFound();
-
-        movie.Title = updateMovieRequestDTO.Title;
-        movie.Description = updateMovieRequestDTO.Description;
-        movie.DurationMinutes = updateMovieRequestDTO.DurationMinutes;
-        movie.PosterUrl = updateMovieRequestDTO.PosterUrl;
-        movie.ReleaseDate = updateMovieRequestDTO.ReleaseDate;
-
-        await _dbContext.SaveChangesAsync();
-        return Ok(movie.ToMovieDTO());
+        Movie? movie = await _movieRepository.UpdateAsync(id, updateMovieRequestDTO);
+        return movie is null ? NotFound() : Ok(movie.ToMovieDTO());
     }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteMovie([FromRoute] int id) {
-        Movie? movie = await _dbContext.Movies.FirstOrDefaultAsync(m => m.Id == id);
-
-        if (movie is null)
-            return NotFound();
-
-        _dbContext.Movies.Remove(movie);
-        await _dbContext.SaveChangesAsync();
-        return NoContent();
+        Movie? movie = await _movieRepository.DeleteAsync(id);
+        return movie is null ? NotFound() : NoContent();
     }
 }
