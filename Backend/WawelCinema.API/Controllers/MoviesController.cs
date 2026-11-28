@@ -57,4 +57,16 @@ public class MoviesController : ControllerBase {
         _dbContext.SaveChanges();
         return Ok(movie.ToMovieDTO());
     }
+
+    [HttpDelete("{id:int}")]
+    public IActionResult DeleteMovie([FromRoute] int id) {
+        Movie? movie = _dbContext.Movies.FirstOrDefault(m => m.Id == id);
+
+        if (movie is null)
+            return NotFound();
+
+        _dbContext.Movies.Remove(movie);
+        _dbContext.SaveChanges();
+        return NoContent();
+    }
 }
