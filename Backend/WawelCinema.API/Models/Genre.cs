@@ -3,8 +3,8 @@
 namespace WawelCinema.Models;
 
 public class Genre {
-    public int Id { get; init; }
+    public int Id { get; set; }
     
     [Column(TypeName = "nvarchar(32)")]
-    public string Name { get; init; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
 }

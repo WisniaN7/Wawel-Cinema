@@ -3,16 +3,16 @@
 namespace WawelCinema.Models;
 
 public class Review {
-    public int Id { get; init; }
+    public int Id { get; set; }
     
     [Column(TypeName = "nvarchar(1024)")]
-    public string Content { get; init; } = string.Empty;
-    public int Rating { get; init; }
-    public DateTime CreatedOn { get; init; }
+    public string Content { get; set; } = string.Empty;
+    public int Rating { get; set; }
+    public DateTime CreatedOn { get; set; }
     
-    public int MovieId { get; init; }
-    public Movie? Movie { get; init; }
+    public int MovieId { get; set; }
+    public Movie? Movie { get; set; }
     
-    public int UserId { get; init; }
-    public User? User { get; init; }
+    public int UserId { get; set; }
+    public User? User { get; set; }
 }

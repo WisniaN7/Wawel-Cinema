@@ -40,4 +40,21 @@ public class MoviesController : ControllerBase {
         _dbContext.SaveChanges();
         return CreatedAtAction(nameof(GetMovieById), new { id = movie.Id }, movie.ToMovieDTO());
     }
+
+    [HttpPut("{id:int}")]
+    public IActionResult UpdateMovie([FromRoute] int id, [FromBody] UpdateMovieRequestDTO updateMovieRequestDTO) {
+        Movie? movie = _dbContext.Movies.FirstOrDefault(m => m.Id == id);
+     
+        if (movie is null)
+            return NotFound();
+        
+        movie.Title = updateMovieRequestDTO.Title;
+        movie.Description = updateMovieRequestDTO.Description;
+        movie.DurationMinutes = updateMovieRequestDTO.DurationMinutes;
+        movie.PosterUrl = updateMovieRequestDTO.PosterUrl;
+        movie.ReleaseDate = updateMovieRequestDTO.ReleaseDate;
+        
+        _dbContext.SaveChanges();
+        return Ok(movie.ToMovieDTO());
+    }
 }

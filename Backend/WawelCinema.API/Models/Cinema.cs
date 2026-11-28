@@ -3,16 +3,16 @@
 namespace WawelCinema.Models;
 
 public class Cinema {
-    public int Id { get; init; }
+    public int Id { get; set; }
     
     [Column(TypeName = "nvarchar(128)")]
-    public string Name { get; init; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
     
     [Column(TypeName = "nvarchar(256)")]
-    public string Address { get; init; } = string.Empty;
+    public string Address { get; set; } = string.Empty;
     
     [Column(TypeName = "nvarchar(128)")]
-    public string Email { get; init; } = string.Empty;
+    public string Email { get; set; } = string.Empty;
     
-    public int PhoneNumber { get; init; }
+    public int PhoneNumber { get; set; }
 }
