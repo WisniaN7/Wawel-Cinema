@@ -1,0 +1,15 @@
+<h1>Movies</h1>
+
+<div class="movie-grid">
+  @for (movie of movies; track movie.id) {
+    <article class="movie-card">
+      <img [src]="movie.posterUrl" [alt]="movie.title">
+
+      <h2>{{ movie.title }}</h2>
+
+      <p>{{ movie.description }}</p>
+
+      <p>{{ movie.durationMinutes }} minutes</p>
+    </article>
+  }
+</div>
