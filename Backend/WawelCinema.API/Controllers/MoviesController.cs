@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using WawelCinema.Data;
-using WawelCinema.Mapper;
+using WawelCinema.DTOs.Movies;
+using WawelCinema.Mappers;
 using WawelCinema.Models;
 
 namespace WawelCinema.Controllers;
@@ -30,5 +31,13 @@ public class MoviesController : ControllerBase {
             return NotFound();
         
         return Ok(movie.ToMovieDTO());
+    }
+
+    [HttpPost]
+    public IActionResult CreateMovie([FromBody] CreateMovieRequestDTO createMovieRequestDTO) {
+        var movie = createMovieRequestDTO.ToMovie();
+        _dbContext.Movies.Add(movie);
+        _dbContext.SaveChanges();
+        return CreatedAtAction(nameof(GetMovieById), new { id = movie.Id }, movie.ToMovieDTO());
     }
 }
