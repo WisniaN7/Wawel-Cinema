@@ -3,7 +3,7 @@ using WawelCinema.Models;
 
 namespace WawelCinema.Interfaces;
 
-public interface IMovieRepository {
+public interface IMoviesRepository {
     Task<List<Movie>> GetAllAsync();
     Task<Movie?> GetByIdAsync(int id);
     Task<Movie> CreateAsync(Movie movie);

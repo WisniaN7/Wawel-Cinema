@@ -6,10 +6,10 @@ using WawelCinema.Models;
 
 namespace WawelCinema.Repositories;
 
-public class MovieRepository : IMovieRepository {
+public class MoviesRepository : IMoviesRepository {
     private readonly ApplicationDBContext _dbContext;
 
-    public MovieRepository(ApplicationDBContext dbContext) {
+    public MoviesRepository(ApplicationDBContext dbContext) {
         _dbContext = dbContext;
     }
 

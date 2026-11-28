@@ -29,7 +29,7 @@ builder.Services.AddCors(options => {
     }
 );
 
-builder.Services.AddScoped<IMovieRepository, MovieRepository>();
+builder.Services.AddScoped<IMoviesRepository, MoviesRepository>();
 
 WebApplication app = builder.Build();
 app.UseCors(ANGULAR_CORS_POLICY);
