@@ -1,6 +1,4 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using WawelCinema.Data;
 using WawelCinema.DTOs.Movies;
 using WawelCinema.Interfaces;
 using WawelCinema.Mappers;
@@ -43,7 +41,7 @@ public class MoviesController : ControllerBase {
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateMovie([FromRoute] int id, [FromBody] UpdateMovieRequestDTO updateMovieRequestDTO) {
-        Movie? movie = await _moviesRepository.UpdateAsync(id, updateMovieRequestDTO);
+        Movie? movie = await _moviesRepository.UpdateAsync(id, updateMovieRequestDTO.ToMovie());
         return movie is null ? NotFound() : Ok(movie.ToMovieDTO());
     }
 

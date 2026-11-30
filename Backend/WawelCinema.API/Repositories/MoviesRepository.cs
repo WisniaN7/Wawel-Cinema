@@ -1,6 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WawelCinema.Data;
-using WawelCinema.DTOs.Movies;
 using WawelCinema.Interfaces;
 using WawelCinema.Models;
 
@@ -22,17 +21,17 @@ public class MoviesRepository : IMoviesRepository {
         return movie;
     }
     
-    public async Task<Movie?> UpdateAsync(int id, UpdateMovieRequestDTO updateMovieRequestDTO) {
+    public async Task<Movie?> UpdateAsync(int id, Movie movie) {
         Movie? existingMovie = await _dbContext.Movies.FirstOrDefaultAsync(m => m.Id == id);
 
         if (existingMovie is null)
             return null;
 
-        existingMovie.Title = updateMovieRequestDTO.Title;
-        existingMovie.Description = updateMovieRequestDTO.Description;
-        existingMovie.DurationMinutes = updateMovieRequestDTO.DurationMinutes;
-        existingMovie.PosterUrl = updateMovieRequestDTO.PosterUrl;
-        existingMovie.ReleaseDate = updateMovieRequestDTO.ReleaseDate;
+        existingMovie.Title = movie.Title;
+        existingMovie.Description = movie.Description;
+        existingMovie.DurationMinutes = movie.DurationMinutes;
+        existingMovie.PosterUrl = movie.PosterUrl;
+        existingMovie.ReleaseDate = movie.ReleaseDate;
         await _dbContext.SaveChangesAsync();
         return existingMovie;
     }
@@ -47,4 +46,6 @@ public class MoviesRepository : IMoviesRepository {
         await _dbContext.SaveChangesAsync();
         return movie;
     }
+
+    public Task<bool> MovieExists(int id) => _dbContext.Movies.AnyAsync(m => m.Id == id);
 }

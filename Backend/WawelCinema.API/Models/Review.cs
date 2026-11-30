@@ -8,7 +8,7 @@ public class Review {
     [Column(TypeName = "nvarchar(1024)")]
     public string Content { get; set; } = string.Empty;
     public int Rating { get; set; }
-    public DateTime CreatedOn { get; set; }
+    public DateTime CreatedOn { get; set; } = DateTime.UtcNow;
     
     public int MovieId { get; set; }
     public Movie? Movie { get; set; }

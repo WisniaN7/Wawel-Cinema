@@ -21,4 +21,12 @@ public static class MovieMapper {
         PosterUrl = createMovieRequestDTO.PosterUrl,
         ReleaseDate = createMovieRequestDTO.ReleaseDate
     };
+    
+    public static Movie ToMovie(this UpdateMovieRequestDTO updateMovieRequestDTO) => new() {
+        Title = updateMovieRequestDTO.Title,
+        Description = updateMovieRequestDTO.Description,
+        DurationMinutes = updateMovieRequestDTO.DurationMinutes,
+        PosterUrl = updateMovieRequestDTO.PosterUrl,
+        ReleaseDate = updateMovieRequestDTO.ReleaseDate
+    };
 }
