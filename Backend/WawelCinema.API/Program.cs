@@ -1,11 +1,14 @@
+using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using WawelCinema.Data;
+using WawelCinema.Helpers;
 using WawelCinema.Interfaces;
 using WawelCinema.Models;
 using WawelCinema.Repositories;
+using WawelCinema.Services;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -40,11 +43,11 @@ builder.Services.AddAuthentication(options => {
 }).AddJwtBearer(options => {
     options.TokenValidationParameters = new TokenValidationParameters {
         ValidateIssuer = true,
-        ValidIssuer = builder.Configuration["JWT:Issuer"],
+        ValidIssuer = builder.Configuration[WawelConstants.JWT_ISSUER],
         ValidateAudience = true,
-        ValidAudience = builder.Configuration["JWT:Audience"],
+        ValidAudience = builder.Configuration[WawelConstants.JWT_AUDIENCE],
         ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(System.Text.Encoding.UTF8.GetBytes(builder.Configuration["JWT:SigningKey"] ?? string.Empty)),
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration[WawelConstants.JWT_SIGNING_KEY] ?? string.Empty)),
     };
 });
 
@@ -59,6 +62,8 @@ builder.Services.AddCors(options => {
 });
 
 builder.Services.AddScoped<IMoviesRepository, MoviesRepository>();
+builder.Services.AddScoped<IReviewsRepository, ReviewsRepository>();
+builder.Services.AddScoped<ITokenService, TokenService>();
 
 WebApplication app = builder.Build();
 app.UseCors(ANGULAR_CORS_POLICY);
