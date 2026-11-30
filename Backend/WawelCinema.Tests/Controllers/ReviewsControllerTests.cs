@@ -15,7 +15,7 @@ public class ReviewsControllerTests {
             Id = 1,
             Content = "Great movie!",
             Rating = 5,
-            UserId = 1,
+            UserId = "test-user-id",
             MovieId = 1
         };
 

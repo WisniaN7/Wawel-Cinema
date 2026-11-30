@@ -1,7 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WawelCinema.Data;
 using WawelCinema.DTOs.Reviews;
-using WawelCinema.Enums;
 using WawelCinema.Mappers;
 using WawelCinema.Models;
 using WawelCinema.Repositories;
@@ -197,10 +196,10 @@ public class ReviewsRepositoryTest : SqlServerDatabaseFixture {
 
     private static async Task<User> CreateUserAsync(ApplicationDBContext db) {
         var user = new User {
-            Username = "testuser",
+            Id = "test-user-id",
+            UserName = "testuser",
             Email = "testuser@example.com",
             PasswordHash = "hashedpassword",
-            Role = UserRole.User,
         };
 
         await db.Users.AddAsync(user);

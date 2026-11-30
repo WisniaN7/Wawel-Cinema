@@ -13,6 +13,6 @@ public class Review {
     public int MovieId { get; set; }
     public Movie? Movie { get; set; }
     
-    public int UserId { get; set; }
+    public string UserId { get; set; } = string.Empty;
     public User? User { get; set; }
 }
