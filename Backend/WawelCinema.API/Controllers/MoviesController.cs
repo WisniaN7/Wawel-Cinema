@@ -17,6 +17,9 @@ public class MoviesController : ControllerBase {
 
     [HttpGet]
     public async Task<IActionResult> GetMovies() {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
         List<Movie> movies = await _moviesRepository.GetAllAsync();
         IEnumerable<MovieDTO> moviesDTO = movies.Select(movie => movie.ToMovieDTO());
         return Ok(moviesDTO);
@@ -24,6 +27,9 @@ public class MoviesController : ControllerBase {
 
     [HttpGet("{id:int}")]
     public async Task<IActionResult> GetMovieById([FromRoute] int id) {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
         Movie? movie = await _moviesRepository.GetByIdAsync(id);
 
         if (movie is null)
@@ -34,6 +40,9 @@ public class MoviesController : ControllerBase {
 
     [HttpPost]
     public async Task<IActionResult> CreateMovie([FromBody] CreateMovieRequestDTO createMovieRequestDTO) {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
         var movie = createMovieRequestDTO.ToMovie();
         await _moviesRepository.CreateAsync(movie);
         return CreatedAtAction(nameof(GetMovieById), new { id = movie.Id }, movie.ToMovieDTO());
@@ -41,12 +50,18 @@ public class MoviesController : ControllerBase {
 
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateMovie([FromRoute] int id, [FromBody] UpdateMovieRequestDTO updateMovieRequestDTO) {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
         Movie? movie = await _moviesRepository.UpdateAsync(id, updateMovieRequestDTO.ToMovie());
         return movie is null ? NotFound() : Ok(movie.ToMovieDTO());
     }
 
     [HttpDelete("{id:int}")]
     public async Task<IActionResult> DeleteMovie([FromRoute] int id) {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+
         Movie? movie = await _moviesRepository.DeleteAsync(id);
         return movie is null ? NotFound() : NoContent();
     }
