@@ -25,7 +25,7 @@ public class ReviewsControllerTests {
             .ReturnsAsync(expectedReview);
 
         ReviewsController controller = new(mockReviewRepository.Object, null!);
-        IActionResult result = await controller.GetReviewById(1);
+        IActionResult result = await controller.GetReviewById(expectedReview.Id);
 
         Assert.That(result, Is.InstanceOf<OkObjectResult>());
 
