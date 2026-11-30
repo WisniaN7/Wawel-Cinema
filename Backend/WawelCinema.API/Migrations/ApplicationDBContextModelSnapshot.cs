@@ -180,7 +180,7 @@ namespace WawelCinema.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Cinemas");
+                    b.ToTable("Cinemas", (string)null);
                 });
 
             modelBuilder.Entity("WawelCinema.Models.Genre", b =>
@@ -197,7 +197,7 @@ namespace WawelCinema.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Genres");
+                    b.ToTable("Genres", (string)null);
                 });
 
             modelBuilder.Entity("WawelCinema.Models.Movie", b =>
@@ -227,7 +227,7 @@ namespace WawelCinema.Migrations
 
                     b.HasKey("Id");
 
-                    b.ToTable("Movies");
+                    b.ToTable("Movies", (string)null);
                 });
 
             modelBuilder.Entity("WawelCinema.Models.Review", b =>
@@ -261,7 +261,7 @@ namespace WawelCinema.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Reviews");
+                    b.ToTable("Reviews", (string)null);
                 });
 
             modelBuilder.Entity("WawelCinema.Models.User", b =>

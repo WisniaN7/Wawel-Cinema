@@ -21,13 +21,13 @@ public class ReviewsRepositoryTest : SqlServerDatabaseFixture {
     public async Task GetByIdAsync_WhenReviewExists_ReturnsReview() {
         await using ApplicationDBContext db = CreateDbContext();
         Movie movie = await CreateMovieAsync(db);
-        User user = await CreateUserAsync(db);
+        CinemaUser cinemaUser = await CreateUserAsync(db);
 
         var review = new Review {
             MovieId = movie.Id,
             Content = "Review 1",
             Rating = 5,
-            UserId = user.Id,
+            UserId = cinemaUser.Id,
         };
 
         await db.Reviews.AddAsync(review);
@@ -49,8 +49,8 @@ public class ReviewsRepositoryTest : SqlServerDatabaseFixture {
     public async Task GetAllAsync_WhenReviewsExist_ReturnsAllReviews() {
         await using ApplicationDBContext db = CreateDbContext();
         Movie movie = await CreateMovieAsync(db);
-        User user1 = await CreateUserAsync(db);
-        User user2 = await CreateUserAsync(db);
+        CinemaUser user1 = await CreateUserAsync(db);
+        CinemaUser user2 = await CreateUserAsync(db);
 
         var review1 = new Review {
             MovieId = movie.Id,
@@ -90,13 +90,13 @@ public class ReviewsRepositoryTest : SqlServerDatabaseFixture {
     public async Task CreateAsync_AddsReviewToDatabase() {
         await using ApplicationDBContext db = CreateDbContext();
         Movie movie = await CreateMovieAsync(db);
-        User user = await CreateUserAsync(db);
+        CinemaUser cinemaUser = await CreateUserAsync(db);
 
         var review = new Review {
             MovieId = movie.Id,
             Content = "New Review",
             Rating = 5,
-            UserId = user.Id,
+            UserId = cinemaUser.Id,
         };
 
         var repository = new ReviewsRepository(db);
@@ -117,13 +117,13 @@ public class ReviewsRepositoryTest : SqlServerDatabaseFixture {
     public async Task UpdateAsync_WhenReviewExists_UpdatesReview() {
         await using ApplicationDBContext db = CreateDbContext();
         Movie movie = await CreateMovieAsync(db);
-        User user = await CreateUserAsync(db);
+        CinemaUser cinemaUser = await CreateUserAsync(db);
 
         var review = new Review {
             MovieId = movie.Id,
             Content = "Old Review",
             Rating = 3,
-            UserId = user.Id,
+            UserId = cinemaUser.Id,
         };
 
         await db.Reviews.AddAsync(review);
@@ -157,13 +157,13 @@ public class ReviewsRepositoryTest : SqlServerDatabaseFixture {
     public async Task DeleteAsync_WhenReviewExists_DeletesReview() {
         await using ApplicationDBContext db = CreateDbContext();
         Movie movie = await CreateMovieAsync(db);
-        User user = await CreateUserAsync(db);
+        CinemaUser cinemaUser = await CreateUserAsync(db);
 
         var review = new Review {
             MovieId = movie.Id,
             Content = "Review To Delete",
             Rating = 5,
-            UserId = user.Id,
+            UserId = cinemaUser.Id,
         };
 
         await db.Reviews.AddAsync(review);
@@ -194,8 +194,8 @@ public class ReviewsRepositoryTest : SqlServerDatabaseFixture {
         return movie;
     }
 
-    private static async Task<User> CreateUserAsync(ApplicationDBContext db) {
-        var user = new User {
+    private static async Task<CinemaUser> CreateUserAsync(ApplicationDBContext db) {
+        var user = new CinemaUser {
             Id = "test-user-id",
             UserName = "testuser",
             Email = "testuser@example.com",

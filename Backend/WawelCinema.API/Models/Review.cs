@@ -14,5 +14,5 @@ public class Review {
     public Movie? Movie { get; set; }
     
     public string UserId { get; set; } = string.Empty;
-    public User? User { get; set; }
+    public CinemaUser? User { get; set; }
 }

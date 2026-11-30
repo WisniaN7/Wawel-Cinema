@@ -2,4 +2,4 @@
 
 namespace WawelCinema.Models;
 
-public class User : IdentityUser { }
+public class CinemaUser : IdentityUser { }
