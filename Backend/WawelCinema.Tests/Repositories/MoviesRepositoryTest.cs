@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WawelCinema.Data;
 using WawelCinema.DTOs.Movies;
+using WawelCinema.Helpers;
 using WawelCinema.Mappers;
 using WawelCinema.Models;
 using WawelCinema.Repositories;
@@ -45,7 +46,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
             Assert.That(retrievedMovie.ReleaseDate, Is.EqualTo(movie.ReleaseDate));
         }
     }
-    
+
     [Test]
     public async Task GetAllAsync_WhenMoviesExist_ReturnsAllMovies() {
         await using ApplicationDBContext db = CreateDbContext();
@@ -70,11 +71,12 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         await db.SaveChangesAsync();
 
         var repository = new MoviesRepository(db);
-        List<Movie> movies = await repository.GetAllAsync();
+        List<Movie> movies = await repository.GetAllAsync(new QueryObject());
 
         Assert.That(movies, Has.Count.EqualTo(2));
         Assert.That(movies.Select(x => x.Title), Is.EqualTo(new[] { movie1.Title, movie2.Title }));
     }
+
     [Test]
     public async Task GetByIdAsync_WhenMovieDoesNotExist_ReturnsNull() {
         await using ApplicationDBContext db = CreateDbContext();
@@ -84,7 +86,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
 
         Assert.That(retrievedMovie, Is.Null);
     }
-    
+
     [Test]
     public async Task CreateAsync_AddsMovieToDatabase() {
         await using ApplicationDBContext db = CreateDbContext();
@@ -113,7 +115,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
             Assert.That(retrievedMovie.ReleaseDate, Is.EqualTo(movie.ReleaseDate));
         }
     }
-    
+
     [Test]
     public async Task UpdateAsync_WhenMovieExists_UpdatesMovie() {
         await using ApplicationDBContext db = CreateDbContext();
@@ -161,7 +163,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
             Assert.That(retrievedMovie.ReleaseDate, Is.EqualTo(updateMovieRequestDTO.ReleaseDate));
         }
     }
-    
+
     [Test]
     public async Task DeleteAsync_WhenMovieExists_DeletesMovie() {
         await using ApplicationDBContext db = CreateDbContext();
@@ -186,7 +188,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         Movie? retrievedMovie = await db.Movies.FindAsync(movie.Id);
         Assert.That(retrievedMovie, Is.Null);
     }
-    
+
     [Test]
     public async Task MovieExistsAsync_WhenMovieExists_ReturnsTrue() {
         await using ApplicationDBContext db = CreateDbContext();
@@ -216,5 +218,88 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         bool exists = await repository.MovieExists(999);
 
         Assert.That(exists, Is.False);
+    }
+
+    [Test]
+    public async Task GetAllAsync_WithQueryObject_ReturnsFilteredAndSortedMovies() {
+        await using ApplicationDBContext db = CreateDbContext();
+
+        var movie1 = new Movie {
+            Title = "Movie A",
+            Description = "Description 1",
+            DurationMinutes = 120,
+            PosterUrl = new Uri("https://example.com/poster1.jpg"),
+            ReleaseDate = new DateOnly(2023, 1, 1)
+        };
+
+        var movie2 = new Movie {
+            Title = "Movie B",
+            Description = "Description 2",
+            DurationMinutes = 90,
+            PosterUrl = new Uri("https://example.com/poster2.jpg"),
+            ReleaseDate = new DateOnly(2023, 2, 1)
+        };
+
+        var movie3 = new Movie {
+            Title = "Movie C",
+            Description = "Description 3",
+            DurationMinutes = 150,
+            PosterUrl = new Uri("https://example.com/poster3.jpg"),
+            ReleaseDate = new DateOnly(2023, 3, 1)
+        };
+
+        await db.Movies.AddRangeAsync(movie1, movie2, movie3);
+        await db.SaveChangesAsync();
+
+        var queryObject = new QueryObject {
+            Title = "Movie",
+            ReleaseDateFrom = new DateOnly(2023, 2, 1),
+            SortBy = "releaseDate",
+            SortDescending = true
+        };
+
+        var repository = new MoviesRepository(db);
+        List<Movie> filteredMovies = await repository.GetAllAsync(queryObject);
+
+        Assert.That(filteredMovies, Has.Count.EqualTo(2));
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(filteredMovies[0].Title, Is.EqualTo(movie3.Title));
+            Assert.That(filteredMovies[1].Title, Is.EqualTo(movie2.Title));
+        }
+    }
+    
+    [Test]
+    public async Task GetAllAsync_WithPagination_ReturnsCorrectPage() {
+        await using ApplicationDBContext db = CreateDbContext();
+
+        for (var i = 1; i <= 10; i++) {
+            var movie = new Movie {
+                Title = $"Movie {i}",
+                Description = $"Description {i}",
+                DurationMinutes = 100 + i,
+                PosterUrl = new Uri($"https://example.com/poster{i}.jpg"),
+                ReleaseDate = new DateOnly(2023, 1, i)
+            };
+            await db.Movies.AddAsync(movie);
+        }
+        
+        await db.SaveChangesAsync();
+
+        var queryObject = new QueryObject {
+            PageNumber = 2,
+            PageSize = 3
+        };
+
+        var repository = new MoviesRepository(db);
+        List<Movie> pagedMovies = await repository.GetAllAsync(queryObject);
+
+        Assert.That(pagedMovies, Has.Count.EqualTo(3));
+
+        using (Assert.EnterMultipleScope()) {
+            Assert.That(pagedMovies[0].Title, Is.EqualTo("Movie 4"));
+            Assert.That(pagedMovies[1].Title, Is.EqualTo("Movie 5"));
+            Assert.That(pagedMovies[2].Title, Is.EqualTo("Movie 6"));
+        }
     }
 }

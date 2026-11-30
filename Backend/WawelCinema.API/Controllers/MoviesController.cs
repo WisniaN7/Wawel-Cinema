@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using WawelCinema.DTOs.Movies;
+using WawelCinema.Helpers;
 using WawelCinema.Interfaces;
 using WawelCinema.Mappers;
 using WawelCinema.Models;
@@ -16,11 +17,11 @@ public class MoviesController : ControllerBase {
     }
 
     [HttpGet]
-    public async Task<IActionResult> GetMovies() {
+    public async Task<IActionResult> GetMovies([FromQuery] QueryObject query) {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        List<Movie> movies = await _moviesRepository.GetAllAsync();
+        List<Movie> movies = await _moviesRepository.GetAllAsync(query);
         IEnumerable<MovieDTO> moviesDTO = movies.Select(movie => movie.ToMovieDTO());
         return Ok(moviesDTO);
     }

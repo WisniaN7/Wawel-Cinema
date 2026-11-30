@@ -1,5 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using WawelCinema.Data;
+using WawelCinema.Helpers;
 using WawelCinema.Interfaces;
 using WawelCinema.Models;
 
@@ -12,7 +13,30 @@ public class MoviesRepository : IMoviesRepository {
         _dbContext = dbContext;
     }
 
-    public Task<List<Movie>> GetAllAsync() => _dbContext.Movies.Include(m => m.Reviews).ToListAsync();
+    public Task<List<Movie>> GetAllAsync(QueryObject query) {
+        IQueryable<Movie> movies = _dbContext.Movies.Include(m => m.Reviews).AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(query.Title))
+            movies = movies.Where(m => m.Title.Contains(query.Title));
+        
+        if (query.ReleaseDateFrom.HasValue)
+            movies = movies.Where(m => m.ReleaseDate >= query.ReleaseDateFrom.Value);
+        
+        if (query.ReleaseDateTo.HasValue)
+            movies = movies.Where(m => m.ReleaseDate <= query.ReleaseDateTo.Value);
+        
+        if (!string.IsNullOrWhiteSpace(query.SortBy)) {
+            if (string.Equals(query.SortBy, "title", StringComparison.OrdinalIgnoreCase)) {
+                movies = query.SortDescending ? movies.OrderByDescending(m => m.Title) : movies.OrderBy(m => m.Title);
+            } else if (string.Equals(query.SortBy, "releaseDate", StringComparison.OrdinalIgnoreCase)) {
+                movies = query.SortDescending ? movies.OrderByDescending(m => m.ReleaseDate) : movies.OrderBy(m => m.ReleaseDate);
+            }
+        }
+        
+        int skipNumber = (query.PageNumber - 1) * query.PageSize;
+        return movies.Skip(skipNumber).Take(query.PageSize).ToListAsync();
+    }
+
     public Task<Movie?> GetByIdAsync(int id) => _dbContext.Movies.Include(m => m.Reviews).FirstOrDefaultAsync(m => m.Id == id);
 
     public async Task<Movie> CreateAsync(Movie movie) {
