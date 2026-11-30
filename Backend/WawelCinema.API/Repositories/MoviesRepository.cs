@@ -13,8 +13,8 @@ public class MoviesRepository : IMoviesRepository {
         _dbContext = dbContext;
     }
 
-    public Task<List<Movie>> GetAllAsync() => _dbContext.Movies.ToListAsync();
-    public async Task<Movie?> GetByIdAsync(int id) => await _dbContext.Movies.FindAsync(id);
+    public Task<List<Movie>> GetAllAsync() => _dbContext.Movies.Include(m => m.Reviews).ToListAsync();
+    public Task<Movie?> GetByIdAsync(int id) => _dbContext.Movies.Include(m => m.Reviews).FirstOrDefaultAsync(m => m.Id == id);
 
     public async Task<Movie> CreateAsync(Movie movie) {
         await _dbContext.Movies.AddAsync(movie);
