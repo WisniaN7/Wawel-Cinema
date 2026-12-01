@@ -53,7 +53,7 @@ public class MoviesRepository : IMoviesRepository {
 
         existingMovie.Title = movie.Title;
         existingMovie.Description = movie.Description;
-        existingMovie.DurationMinutes = movie.DurationMinutes;
+        existingMovie.Duration = movie.Duration;
         existingMovie.PosterUrl = movie.PosterUrl;
         existingMovie.ReleaseDate = movie.ReleaseDate;
         await _dbContext.SaveChangesAsync();

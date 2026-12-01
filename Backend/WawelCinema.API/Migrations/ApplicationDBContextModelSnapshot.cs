@@ -293,8 +293,8 @@ namespace WawelCinema.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(1024)");
 
-                    b.Property<int>("DurationMinutes")
-                        .HasColumnType("int");
+                    b.Property<TimeSpan>("Duration")
+                        .HasColumnType("time");
 
                     b.Property<string>("PosterUrl")
                         .HasColumnType("nvarchar(max)");

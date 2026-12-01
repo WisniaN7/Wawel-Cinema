@@ -25,7 +25,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         var movie = new Movie {
             Title = "Movie 1",
             Description = "Description 1",
-            DurationMinutes = 120,
+            Duration = new TimeSpan(2, 0, 0),
             PosterUrl = new Uri("https://example.com/poster1.jpg"),
             ReleaseDate = new DateOnly(2023, 1, 1)
         };
@@ -41,7 +41,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         using (Assert.EnterMultipleScope()) {
             Assert.That(retrievedMovie.Id, Is.EqualTo(movie.Id));
             Assert.That(retrievedMovie.Description, Is.EqualTo(movie.Description));
-            Assert.That(retrievedMovie.DurationMinutes, Is.EqualTo(movie.DurationMinutes));
+            Assert.That(retrievedMovie.Duration, Is.EqualTo(movie.Duration));
             Assert.That(retrievedMovie.PosterUrl, Is.EqualTo(movie.PosterUrl));
             Assert.That(retrievedMovie.ReleaseDate, Is.EqualTo(movie.ReleaseDate));
         }
@@ -54,7 +54,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         var movie1 = new Movie {
             Title = "Movie 1",
             Description = "Description 1",
-            DurationMinutes = 120,
+            Duration = new TimeSpan(2, 0, 0),
             PosterUrl = new Uri("https://example.com/poster1.jpg"),
             ReleaseDate = new DateOnly(2023, 1, 1)
         };
@@ -62,7 +62,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         var movie2 = new Movie {
             Title = "Movie 2",
             Description = "Description 2",
-            DurationMinutes = 90,
+            Duration = new TimeSpan(1, 30, 0),
             PosterUrl = new Uri("https://example.com/poster2.jpg"),
             ReleaseDate = new DateOnly(2023, 2, 1)
         };
@@ -94,7 +94,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         var movie = new Movie {
             Title = "New Movie",
             Description = "Description 1",
-            DurationMinutes = 120,
+            Duration = new TimeSpan(2, 0, 0),
             PosterUrl = new Uri("https://example.com/poster1.jpg"),
             ReleaseDate = new DateOnly(2023, 1, 1)
         };
@@ -110,7 +110,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         using (Assert.EnterMultipleScope()) {
             Assert.That(retrievedMovie.Title, Is.EqualTo(movie.Title));
             Assert.That(retrievedMovie.Description, Is.EqualTo(movie.Description));
-            Assert.That(retrievedMovie.DurationMinutes, Is.EqualTo(movie.DurationMinutes));
+            Assert.That(retrievedMovie.Duration, Is.EqualTo(movie.Duration));
             Assert.That(retrievedMovie.PosterUrl, Is.EqualTo(movie.PosterUrl));
             Assert.That(retrievedMovie.ReleaseDate, Is.EqualTo(movie.ReleaseDate));
         }
@@ -123,7 +123,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         var movie = new Movie {
             Title = "Original Movie",
             Description = "Original Description",
-            DurationMinutes = 120,
+            Duration = new TimeSpan(2, 0, 0),
             PosterUrl = new Uri("https://example.com/original_poster.jpg"),
             ReleaseDate = new DateOnly(2023, 1, 1)
         };
@@ -134,7 +134,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         var updateMovieRequestDTO = new UpdateMovieRequestDTO {
             Title = "Updated Movie",
             Description = "Updated Description",
-            DurationMinutes = 150,
+            Duration = new TimeSpan(2, 30, 0),
             PosterUrl = new Uri("https://example.com/updated_poster.jpg"),
             ReleaseDate = new DateOnly(2023, 2, 1)
         };
@@ -147,7 +147,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         using (Assert.EnterMultipleScope()) {
             Assert.That(updatedMovie.Title, Is.EqualTo(updateMovieRequestDTO.Title));
             Assert.That(updatedMovie.Description, Is.EqualTo(updateMovieRequestDTO.Description));
-            Assert.That(updatedMovie.DurationMinutes, Is.EqualTo(updateMovieRequestDTO.DurationMinutes));
+            Assert.That(updatedMovie.Duration, Is.EqualTo(updateMovieRequestDTO.Duration));
             Assert.That(updatedMovie.PosterUrl, Is.EqualTo(updateMovieRequestDTO.PosterUrl));
             Assert.That(updatedMovie.ReleaseDate, Is.EqualTo(updateMovieRequestDTO.ReleaseDate));
         }
@@ -158,7 +158,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         using (Assert.EnterMultipleScope()) {
             Assert.That(retrievedMovie.Title, Is.EqualTo(updateMovieRequestDTO.Title));
             Assert.That(retrievedMovie.Description, Is.EqualTo(updateMovieRequestDTO.Description));
-            Assert.That(retrievedMovie.DurationMinutes, Is.EqualTo(updateMovieRequestDTO.DurationMinutes));
+            Assert.That(retrievedMovie.Duration, Is.EqualTo(updateMovieRequestDTO.Duration));
             Assert.That(retrievedMovie.PosterUrl, Is.EqualTo(updateMovieRequestDTO.PosterUrl));
             Assert.That(retrievedMovie.ReleaseDate, Is.EqualTo(updateMovieRequestDTO.ReleaseDate));
         }
@@ -171,7 +171,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         var movie = new Movie {
             Title = "Movie To Delete",
             Description = "Description 1",
-            DurationMinutes = 120,
+            Duration = new TimeSpan(2, 0, 0),
             PosterUrl = new Uri("https://example.com/poster1.jpg"),
             ReleaseDate = new DateOnly(2023, 1, 1)
         };
@@ -196,7 +196,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         var movie = new Movie {
             Title = "Existing Movie",
             Description = "Description 1",
-            DurationMinutes = 120,
+            Duration = new TimeSpan(2, 0, 0),
             PosterUrl = new Uri("https://example.com/poster1.jpg"),
             ReleaseDate = new DateOnly(2023, 1, 1)
         };
@@ -227,7 +227,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         var movie1 = new Movie {
             Title = "Movie A",
             Description = "Description 1",
-            DurationMinutes = 120,
+            Duration = new TimeSpan(2, 0, 0),
             PosterUrl = new Uri("https://example.com/poster1.jpg"),
             ReleaseDate = new DateOnly(2023, 1, 1)
         };
@@ -235,7 +235,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         var movie2 = new Movie {
             Title = "Movie B",
             Description = "Description 2",
-            DurationMinutes = 90,
+            Duration = new TimeSpan(1, 30, 0),
             PosterUrl = new Uri("https://example.com/poster2.jpg"),
             ReleaseDate = new DateOnly(2023, 2, 1)
         };
@@ -243,7 +243,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
         var movie3 = new Movie {
             Title = "Movie C",
             Description = "Description 3",
-            DurationMinutes = 150,
+            Duration = new TimeSpan(1, 45, 0),
             PosterUrl = new Uri("https://example.com/poster3.jpg"),
             ReleaseDate = new DateOnly(2023, 3, 1)
         };
@@ -277,7 +277,7 @@ public class MoviesRepositoryTest : SqlServerDatabaseFixture {
             var movie = new Movie {
                 Title = $"Movie {i}",
                 Description = $"Description {i}",
-                DurationMinutes = 100 + i,
+                Duration = new TimeSpan(1, 30 + i, 0),
                 PosterUrl = new Uri($"https://example.com/poster{i}.jpg"),
                 ReleaseDate = new DateOnly(2023, 1, i)
             };

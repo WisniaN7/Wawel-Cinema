@@ -15,7 +15,7 @@ public class MoviesControllerTests {
             Id = 1,
             Title = "Test Movie",
             Description = "Test Description",
-            DurationMinutes = 120,
+            Duration = new TimeSpan(1, 30, 0),
             PosterUrl = new Uri("https://example.com/poster.jpg"),
             ReleaseDate = new DateOnly(2023, 1, 1)
         };
@@ -39,7 +39,7 @@ public class MoviesControllerTests {
             Assert.That(movieDTO.Id, Is.EqualTo(expectedMovie.Id));
             Assert.That(movieDTO.Title, Is.EqualTo(expectedMovie.Title));
             Assert.That(movieDTO.Description, Is.EqualTo(expectedMovie.Description));
-            Assert.That(movieDTO.DurationMinutes, Is.EqualTo(expectedMovie.DurationMinutes));
+            Assert.That(movieDTO.Duration, Is.EqualTo(expectedMovie.Duration));
             Assert.That(movieDTO.PosterUrl, Is.EqualTo(expectedMovie.PosterUrl));
             Assert.That(movieDTO.ReleaseDate, Is.EqualTo(expectedMovie.ReleaseDate));
         }

@@ -14,8 +14,8 @@ public class UpdateMovieRequestDTO {
     public string Description { get; init; } = string.Empty;
     
     [Required]
-    [Range(0, 1440, ErrorMessage = $"{nameof(DurationMinutes)} must be between 0 and 1440 minutes.")]
-    public int DurationMinutes { get; init; }
+    [Range(typeof(TimeSpan), "00:00:00", "24:00:00", ErrorMessage = $"{nameof(Duration)} must be between 0 and 24 hours.")]
+    public TimeSpan Duration { get; init; }
     
     [Required]
     [Url]

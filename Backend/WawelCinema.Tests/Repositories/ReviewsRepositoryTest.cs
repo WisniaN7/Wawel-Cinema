@@ -183,7 +183,7 @@ public class ReviewsRepositoryTest : SqlServerDatabaseFixture {
         var movie = new Movie {
             Title = "Test Movie",
             Description = "Test Description",
-            DurationMinutes = 120,
+            Duration = new TimeSpan(2, 0, 0),
             PosterUrl = new Uri("https://example.com/poster.jpg"),
             ReleaseDate = new DateOnly(2023, 1, 1)
         };

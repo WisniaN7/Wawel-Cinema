@@ -11,7 +11,7 @@ public class Movie {
     [Column(TypeName = "nvarchar(1024)")]
     public string Description { get; set; } = string.Empty;
     
-    public int DurationMinutes { get; set; }
+    public TimeSpan Duration { get; set; }
     public Uri? PosterUrl { get; set; }
     public DateOnly ReleaseDate { get; set; }
 
