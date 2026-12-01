@@ -4,6 +4,7 @@ using WawelCinema.DTOs.Accounts;
 using WawelCinema.Helpers;
 using WawelCinema.Interfaces;
 using WawelCinema.Models;
+using SignInResult = Microsoft.AspNetCore.Identity.SignInResult;
 
 namespace WawelCinema.Controllers;
 
@@ -11,25 +12,51 @@ namespace WawelCinema.Controllers;
 [Route("api/[controller]")]
 public class AccountsController : ControllerBase {
     private readonly UserManager<CinemaUser> _userManager;
+    private readonly SignInManager<CinemaUser> _signInManager;
     private readonly ITokenService _tokenService;
 
-    public AccountsController(UserManager<CinemaUser> userManager, ITokenService tokenService) {
+    public AccountsController(UserManager<CinemaUser> userManager, SignInManager<CinemaUser> signInManager, ITokenService tokenService) {
         _userManager = userManager;
+        _signInManager = signInManager;
         _tokenService = tokenService;
     }
 
+    [HttpPost("login")]
+    public async Task<IActionResult> Login([FromBody] LoginDTO loginDTO) {
+        if (!ModelState.IsValid)
+            return BadRequest(ModelState);
+        
+        CinemaUser? user = await _userManager.FindByNameAsync(loginDTO.UserName);
+        
+        if (user == null)
+            return Unauthorized("Invalid username or password");
+
+        SignInResult result = await _signInManager.CheckPasswordSignInAsync(user, loginDTO.Password, false);
+        
+        if (!result.Succeeded)
+            return Unauthorized("Invalid username or password");
+
+        var loginResult = new NewUserDTO {
+            UserName = user.UserName,
+            Email = user.Email,
+            Token = _tokenService.CreateToken(user)
+        };
+
+        return Ok(loginResult);
+    }
+
     [HttpPost("register")]
-    public async Task<IActionResult> Register([FromBody] RegisterDTO user) {
+    public async Task<IActionResult> Register([FromBody] RegisterDTO registerDTO) {
         try {
             if (!ModelState.IsValid)
                 return BadRequest(ModelState);
 
             var cinemaUser = new CinemaUser {
-                UserName = user.UserName,
-                Email = user.Email,
+                UserName = registerDTO.UserName,
+                Email = registerDTO.Email,
             };
 
-            IdentityResult createdUser = await _userManager.CreateAsync(cinemaUser, user.Password);
+            IdentityResult createdUser = await _userManager.CreateAsync(cinemaUser, registerDTO.Password);
 
             if (!createdUser.Succeeded)
                 return StatusCode(500, createdUser.Errors);
