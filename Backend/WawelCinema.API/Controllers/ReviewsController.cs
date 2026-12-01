@@ -11,11 +11,11 @@ namespace WawelCinema.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class ReviewsController : ControllerBase {
-    private readonly IReviewsRepository _reviewsRepository;
+    private readonly IRepository<Review> _reviewsRepository;
     private readonly IMoviesRepository _moviesRepository;
     private readonly UserManager<CinemaUser> _userManager;
 
-    public ReviewsController(IReviewsRepository reviewsRepository, IMoviesRepository moviesRepository, UserManager<CinemaUser> userManager) {
+    public ReviewsController(IRepository<Review> reviewsRepository, IMoviesRepository moviesRepository, UserManager<CinemaUser> userManager) {
         _reviewsRepository = reviewsRepository;
         _moviesRepository = moviesRepository;
         _userManager = userManager;

@@ -5,7 +5,7 @@ using WawelCinema.Models;
 
 namespace WawelCinema.Repositories;
 
-public class ReviewsRepository : IReviewsRepository {
+public class ReviewsRepository : IRepository<Review> {
     private readonly ApplicationDBContext _dbContext;
 
     public ReviewsRepository(ApplicationDBContext dbContext) {

@@ -13,6 +13,8 @@ public class MoviesRepository : IMoviesRepository {
         _dbContext = dbContext;
     }
 
+    public Task<List<Movie>> GetAllAsync() => _dbContext.Movies.Include(m => m.Reviews).ThenInclude(r => r.User).ToListAsync();
+
     public Task<List<Movie>> GetAllAsync(QueryObject query) {
         IQueryable<Movie> movies = _dbContext.Movies.Include(m => m.Reviews).ThenInclude(r => r.User).AsQueryable();
 
@@ -36,7 +38,7 @@ public class MoviesRepository : IMoviesRepository {
         int skipNumber = (query.PageNumber - 1) * query.PageSize;
         return movies.Skip(skipNumber).Take(query.PageSize).ToListAsync();
     }
-
+    
     public Task<Movie?> GetByIdAsync(int id) => _dbContext.Movies.Include(m => m.Reviews).ThenInclude(r => r.User).FirstOrDefaultAsync(m => m.Id == id);
 
     public async Task<Movie> CreateAsync(Movie movie) {

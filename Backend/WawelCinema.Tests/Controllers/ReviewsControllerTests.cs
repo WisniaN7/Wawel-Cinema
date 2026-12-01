@@ -12,13 +12,13 @@ namespace WawelCinema.Tests.Controllers;
 
 [TestFixture]
 public class ReviewsControllerTests {
-    private Mock<IReviewsRepository> _mockReviewsRepository;
+    private Mock<IRepository<Review>> _mockReviewsRepository;
     private Mock<IMoviesRepository> _mockMoviesRepository = new();
     private Mock<UserManager<CinemaUser>> _mockUserManager;
     
     [SetUp]
     public void Setup() {
-        _mockReviewsRepository = new Mock<IReviewsRepository>();
+        _mockReviewsRepository = new Mock<IRepository<Review>>();
         _mockMoviesRepository = new Mock<IMoviesRepository>();
         _mockUserManager = new Mock<UserManager<CinemaUser>>(Mock.Of<IUserStore<CinemaUser>>(), null, null, null, null, null, null, null, null);
     }
