@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using WawelCinema.DTOs.Reviews;
+using WawelCinema.Extensions;
 using WawelCinema.Interfaces;
 using WawelCinema.Mappers;
 using WawelCinema.Models;
@@ -11,10 +13,12 @@ namespace WawelCinema.Controllers;
 public class ReviewsController : ControllerBase {
     private readonly IReviewsRepository _reviewsRepository;
     private readonly IMoviesRepository _moviesRepository;
+    private readonly UserManager<CinemaUser> _userManager;
 
-    public ReviewsController(IReviewsRepository reviewsRepository, IMoviesRepository moviesRepository) {
+    public ReviewsController(IReviewsRepository reviewsRepository, IMoviesRepository moviesRepository, UserManager<CinemaUser> userManager) {
         _reviewsRepository = reviewsRepository;
         _moviesRepository = moviesRepository;
+        _userManager = userManager;
     }
 
     [HttpGet]
@@ -47,8 +51,19 @@ public class ReviewsController : ControllerBase {
 
         if (!await _moviesRepository.MovieExists(movieId))
             return BadRequest($"Movie with ID {movieId} does not exist.");
-
+        
+        string? username = User.GetUsername();
+        
+        if (username is null)
+            return Unauthorized("User is not authenticated.");
+        
+        CinemaUser? user = await _userManager.FindByNameAsync(username);
+        
+        if (user is null)
+            return Unauthorized("User is not authenticated.");
+        
         var review = createReviewRequestDTO.ToReview(movieId);
+        review.UserId = user.Id;
         await _reviewsRepository.CreateAsync(review);
         return CreatedAtAction(nameof(GetReviewById), new { id = review.Id }, review.ToReviewDTO());
     }

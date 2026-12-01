@@ -6,5 +6,5 @@ public class ReviewDTO {
     public int Rating { get; init; }
     public DateTime CreatedOn { get; init; }
     public int MovieId { get; init; }
-    public string UserId { get; init; }
+    public string CreatedBy { get; init; }
 }

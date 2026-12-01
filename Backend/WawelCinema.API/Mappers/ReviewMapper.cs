@@ -10,7 +10,7 @@ public static class ReviewMapper {
         Rating = review.Rating,
         CreatedOn = review.CreatedOn,
         MovieId = review.MovieId,
-        UserId = review.UserId
+        CreatedBy = review.User.UserName
     };
     
     public static Review ToReview(this CreateReviewRequestDTO createReviewRequestDTO, int movieId) => new() {

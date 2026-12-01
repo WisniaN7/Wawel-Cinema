@@ -12,8 +12,8 @@ public class ReviewsRepository : IReviewsRepository {
         _dbContext = dbContext;
     }
     
-    public Task<List<Review>> GetAllAsync() => _dbContext.Reviews.ToListAsync();
-    public Task<Review?> GetByIdAsync(int id) => _dbContext.Reviews.FirstOrDefaultAsync(m => m.Id == id);
+    public Task<List<Review>> GetAllAsync() => _dbContext.Reviews.Include(r => r.User).ToListAsync();
+    public Task<Review?> GetByIdAsync(int id) => _dbContext.Reviews.Include(r => r.User).FirstOrDefaultAsync(m => m.Id == id);
 
     public async Task<Review> CreateAsync(Review movie) {
         await _dbContext.Reviews.AddAsync(movie);
