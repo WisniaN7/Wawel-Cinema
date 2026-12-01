@@ -83,6 +83,7 @@ builder.Services.AddCors(options => {
 
 builder.Services.AddScoped<IMoviesRepository, MoviesRepository>();
 builder.Services.AddScoped<IRepository<Review>, ReviewsRepository>();
+builder.Services.AddScoped<IRepository<Genre>, GenresRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
 
 WebApplication app = builder.Build();
