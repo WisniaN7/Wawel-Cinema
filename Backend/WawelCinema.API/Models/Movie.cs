@@ -16,4 +16,5 @@ public class Movie {
     public DateOnly ReleaseDate { get; set; }
 
     public List<Review> Reviews { get; set; } = [];
+    public List<MovieGenres> MovieGenres { get; set; } = [];
 }

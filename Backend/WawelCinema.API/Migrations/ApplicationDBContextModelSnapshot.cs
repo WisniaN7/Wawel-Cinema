@@ -311,6 +311,21 @@ namespace WawelCinema.Migrations
                     b.ToTable("Movies");
                 });
 
+            modelBuilder.Entity("WawelCinema.Models.MovieGenres", b =>
+                {
+                    b.Property<int>("MovieId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("GenreId")
+                        .HasColumnType("int");
+
+                    b.HasKey("MovieId", "GenreId");
+
+                    b.HasIndex("GenreId");
+
+                    b.ToTable("MovieGenres");
+                });
+
             modelBuilder.Entity("WawelCinema.Models.Review", b =>
                 {
                     b.Property<int>("Id")
@@ -396,6 +411,25 @@ namespace WawelCinema.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("WawelCinema.Models.MovieGenres", b =>
+                {
+                    b.HasOne("WawelCinema.Models.Genre", "Genre")
+                        .WithMany("MovieGenres")
+                        .HasForeignKey("GenreId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("WawelCinema.Models.Movie", "Movie")
+                        .WithMany("MovieGenres")
+                        .HasForeignKey("MovieId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Genre");
+
+                    b.Navigation("Movie");
+                });
+
             modelBuilder.Entity("WawelCinema.Models.Review", b =>
                 {
                     b.HasOne("WawelCinema.Models.Movie", "Movie")
@@ -415,8 +449,15 @@ namespace WawelCinema.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("WawelCinema.Models.Genre", b =>
+                {
+                    b.Navigation("MovieGenres");
+                });
+
             modelBuilder.Entity("WawelCinema.Models.Movie", b =>
                 {
+                    b.Navigation("MovieGenres");
+
                     b.Navigation("Reviews");
                 });
 #pragma warning restore 612, 618

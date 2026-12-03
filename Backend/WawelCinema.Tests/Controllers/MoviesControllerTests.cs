@@ -20,7 +20,7 @@ public class MoviesControllerTests {
             ReleaseDate = new DateOnly(2023, 1, 1)
         };
         
-        Mock<IMoviesRepository> mockRepository = new();
+        Mock<IMoviesService> mockRepository = new();
         
         mockRepository.Setup(repo => repo.GetByIdAsync(expectedMovie.Id))
             .ReturnsAsync(expectedMovie);
@@ -47,7 +47,7 @@ public class MoviesControllerTests {
     
     [Test]
     public async Task GetMovieById_WhenMovieDoesNotExist_ReturnsNotFoundResult() {
-        Mock<IMoviesRepository> mockRepository = new();
+        Mock<IMoviesService> mockRepository = new();
         
         mockRepository.Setup(repo => repo.GetByIdAsync(It.IsAny<int>()))
             .ReturnsAsync((Movie?)null);

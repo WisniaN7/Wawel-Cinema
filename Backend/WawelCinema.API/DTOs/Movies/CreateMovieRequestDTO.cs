@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
 
 namespace WawelCinema.DTOs.Movies;
 
@@ -21,6 +22,8 @@ public class CreateMovieRequestDTO {
     [Url]
     public Uri? PosterUrl { get; init; }
     
-    [Required]
     public DateOnly ReleaseDate { get; init; }
+    
+    [DefaultValue(new int[0])]
+    public List<int> GenreIds { get; init; } = [];
 }

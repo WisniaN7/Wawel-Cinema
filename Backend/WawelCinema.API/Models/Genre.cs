@@ -7,4 +7,6 @@ public class Genre {
     
     [Column(TypeName = "nvarchar(32)")]
     public string Name { get; set; } = string.Empty;
+    
+    public List<MovieGenres> MovieGenres { get; set; } = [];
 }

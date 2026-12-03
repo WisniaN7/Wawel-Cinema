@@ -13,10 +13,10 @@ public class MoviesRepository : IMoviesRepository {
         _dbContext = dbContext;
     }
 
-    public Task<List<Movie>> GetAllAsync() => _dbContext.Movies.Include(m => m.Reviews).ThenInclude(r => r.User).ToListAsync();
+    public Task<List<Movie>> GetAllAsync() => GetAllMoviesQuery().ToListAsync();
 
     public Task<List<Movie>> GetAllAsync(QueryObject query) {
-        IQueryable<Movie> movies = _dbContext.Movies.Include(m => m.Reviews).ThenInclude(r => r.User).AsQueryable();
+        IQueryable<Movie> movies = GetAllMoviesQuery().AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(query.Title))
             movies = movies.Where(m => m.Title.Contains(query.Title));
@@ -39,7 +39,7 @@ public class MoviesRepository : IMoviesRepository {
         return movies.Skip(skipNumber).Take(query.PageSize).ToListAsync();
     }
     
-    public Task<Movie?> GetByIdAsync(int id) => _dbContext.Movies.Include(m => m.Reviews).ThenInclude(r => r.User).FirstOrDefaultAsync(m => m.Id == id);
+    public Task<Movie?> GetByIdAsync(int id) => GetAllMoviesQuery().FirstOrDefaultAsync(m => m.Id == id);
 
     public async Task<Movie> CreateAsync(Movie movie) {
         await _dbContext.Movies.AddAsync(movie);
@@ -74,4 +74,10 @@ public class MoviesRepository : IMoviesRepository {
     }
 
     public Task<bool> MovieExists(int id) => _dbContext.Movies.AnyAsync(m => m.Id == id);
+
+    private IQueryable<Movie> GetAllMoviesQuery() => _dbContext.Movies
+        .Include(m => m.Reviews)
+        .ThenInclude(r => r.User)
+        .Include(m => m.MovieGenres)
+        .ThenInclude(mg => mg.Genre);
 }

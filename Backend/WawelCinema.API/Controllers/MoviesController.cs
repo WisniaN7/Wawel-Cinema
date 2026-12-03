@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using FluentResults;
+using Microsoft.AspNetCore.Mvc;
 using WawelCinema.DTOs.Movies;
 using WawelCinema.Helpers;
 using WawelCinema.Interfaces;
@@ -10,10 +11,10 @@ namespace WawelCinema.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class MoviesController : ControllerBase {
-    private readonly IMoviesRepository _moviesRepository;
+    private readonly IMoviesService _moviesService;
 
-    public MoviesController(IMoviesRepository moviesRepository) {
-        _moviesRepository = moviesRepository;
+    public MoviesController(IMoviesService moviesService) {
+        _moviesService = moviesService;
     }
 
     [HttpGet]
@@ -21,7 +22,7 @@ public class MoviesController : ControllerBase {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        List<Movie> movies = await _moviesRepository.GetAllAsync(query);
+        List<Movie> movies = await _moviesService.GetAllAsync(query);
         IEnumerable<MovieDTO> moviesDTO = movies.Select(movie => movie.ToMovieDTO());
         return Ok(moviesDTO);
     }
@@ -31,12 +32,12 @@ public class MoviesController : ControllerBase {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        Movie? movie = await _moviesRepository.GetByIdAsync(id);
+        Result<Movie> movieResult = await _moviesService.GetByIdAsync(id);
 
-        if (movie is null)
+        if (movieResult.IsFailed)
             return NotFound();
 
-        return Ok(movie.ToMovieDTO());
+        return Ok(movieResult.Value.ToMovieDTO());
     }
 
     [HttpPost]
@@ -44,9 +45,12 @@ public class MoviesController : ControllerBase {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        var movie = createMovieRequestDTO.ToMovie();
-        await _moviesRepository.CreateAsync(movie);
-        return CreatedAtAction(nameof(GetMovieById), new { id = movie.Id }, movie.ToMovieDTO());
+        Result<Movie> createMovieResult = await _moviesService.CreateAsync(createMovieRequestDTO);
+        
+        if (createMovieResult.IsFailed)
+            return BadRequest(createMovieResult.Errors);
+        
+        return CreatedAtAction(nameof(GetMovieById), new { id = createMovieResult.Value.Id }, createMovieResult.Value.ToMovieDTO());
     }
 
     [HttpPut("{id:int}")]
@@ -54,8 +58,12 @@ public class MoviesController : ControllerBase {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        Movie? movie = await _moviesRepository.UpdateAsync(id, updateMovieRequestDTO.ToMovie());
-        return movie is null ? NotFound() : Ok(movie.ToMovieDTO());
+        Result<Movie> updateMovieResult = await _moviesService.UpdateAsync(id, updateMovieRequestDTO);
+        
+        if (updateMovieResult.IsFailed)
+            return updateMovieResult.Errors.Any(e => e.Message == FailConstants.MOVIE_NOT_FOUND) ? NotFound() : BadRequest(updateMovieResult.Errors);
+        
+        return Ok(updateMovieResult.Value.ToMovieDTO());
     }
 
     [HttpDelete("{id:int}")]
@@ -63,7 +71,6 @@ public class MoviesController : ControllerBase {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
 
-        Movie? movie = await _moviesRepository.DeleteAsync(id);
-        return movie is null ? NotFound() : NoContent();
+        return await _moviesService.DeleteAsync(id) ? NoContent() : NotFound();
     }
 }

@@ -44,6 +44,7 @@ services:
       DOTNET_WATCH_RESTART_ON_RUDE_EDIT: "1"
 
       ConnectionStrings__WawelCinemaDatabase: "Server=sqlserver,1433;Database=WawelCinema;User Id=sa;Password=${MSSQL_SA_PASSWORD};Encrypt=True;TrustServerCertificate=True"
+      Jwt__SigningKey: ${Jwt__SigningKey}
 
     ports:
       - "8081:8080"
