@@ -18,6 +18,8 @@ public class MoviesController : ControllerBase {
     }
 
     [HttpGet]
+    [ProducesResponseType<IEnumerable<MovieDTO>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetMovies([FromQuery] QueryObject query) {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -28,6 +30,9 @@ public class MoviesController : ControllerBase {
     }
 
     [HttpGet("{id:int}")]
+    [ProducesResponseType<MovieDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetMovieById([FromRoute] int id) {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -41,6 +46,8 @@ public class MoviesController : ControllerBase {
     }
 
     [HttpPost]
+    [ProducesResponseType<MovieDTO>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CreateMovie([FromBody] CreateMovieRequestDTO createMovieRequestDTO) {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -54,6 +61,9 @@ public class MoviesController : ControllerBase {
     }
 
     [HttpPut("{id:int}")]
+    [ProducesResponseType<MovieDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> UpdateMovie([FromRoute] int id, [FromBody] UpdateMovieRequestDTO updateMovieRequestDTO) {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -67,6 +77,9 @@ public class MoviesController : ControllerBase {
     }
 
     [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteMovie([FromRoute] int id) {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);

@@ -11,9 +11,9 @@ public class ApplicationDBContext : IdentityDbContext<CinemaUser> {
     
     public DbSet<Cinema> Cinemas { get; set; }
     public DbSet<Movie> Movies { get; set; }
-    public DbSet<Genre> Genres { get; set; }
     public DbSet<Review> Reviews { get; set; }
-    public DbSet<MovieGenres> MovieGenres { get; set; }
+    public DbSet<Genre> Genres { get; set; }
+    public DbSet<MovieGenre> MovieGenres { get; set; }
 
     protected override void OnModelCreating(ModelBuilder builder) {
         base.OnModelCreating(builder);
@@ -24,14 +24,14 @@ public class ApplicationDBContext : IdentityDbContext<CinemaUser> {
         ];
         
         builder.Entity<IdentityRole>().HasData(roles);
-        builder.Entity<MovieGenres>().HasKey(mg => new { mg.MovieId, mg.GenreId });
+        builder.Entity<MovieGenre>().HasKey(mg => new { mg.MovieId, mg.GenreId });
         
-        builder.Entity<MovieGenres>()
+        builder.Entity<MovieGenre>()
             .HasOne(mg => mg.Movie)
             .WithMany(m => m.MovieGenres)
             .HasForeignKey(mg => mg.MovieId);
         
-        builder.Entity<MovieGenres>()
+        builder.Entity<MovieGenre>()
             .HasOne(mg => mg.Genre)
             .WithMany(g => g.MovieGenres)
             .HasForeignKey(mg => mg.GenreId);

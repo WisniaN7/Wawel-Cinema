@@ -11,11 +11,13 @@ namespace WawelCinema.Tests.Services;
 public class MoviesServiceTests {
     private Mock<IMoviesRepository> _mockMoviesRepository;
     private Mock<IRepository<Genre>> _mockGenresRepository;
+    private Mock<IJointRepository<MovieGenre>> _mockMovieGenresRepository;
 
     [SetUp]
     public void Setup() {
         _mockMoviesRepository = new Mock<IMoviesRepository>();
         _mockGenresRepository = new Mock<IRepository<Genre>>();
+        _mockMovieGenresRepository = new Mock<IJointRepository<MovieGenre>>();
     }
 
     [Test]
@@ -25,7 +27,7 @@ public class MoviesServiceTests {
         _mockMoviesRepository.Setup(repo => repo.GetByIdAsync(It.IsAny<int>()))
             .ReturnsAsync(new Movie { Id = 1, Title = MOVIE_TITLE });
 
-        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object);
+        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object, _mockMovieGenresRepository.Object);
         Result<Movie> result = await moviesService.GetByIdAsync(1);
 
         using (Assert.EnterMultipleScope()) {
@@ -44,7 +46,7 @@ public class MoviesServiceTests {
         _mockMoviesRepository.Setup(repo => repo.GetByIdAsync(It.IsAny<int>()))
             .ReturnsAsync((Movie?)null);
 
-        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object);
+        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object, _mockMovieGenresRepository.Object);
         Result<Movie> result = await moviesService.GetByIdAsync(1);
 
         Assert.That(result.IsFailed);
@@ -55,7 +57,7 @@ public class MoviesServiceTests {
         _mockMoviesRepository.Setup(repo => repo.GetAllAsync(It.IsAny<QueryObject>()))
             .ReturnsAsync([]);
 
-        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object);
+        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object, _mockMovieGenresRepository.Object);
         List<Movie> result = await moviesService.GetAllAsync(new QueryObject());
 
         Assert.That(result, Is.Empty);
@@ -71,7 +73,7 @@ public class MoviesServiceTests {
         _mockMoviesRepository.Setup(repo => repo.GetAllAsync(It.IsAny<QueryObject>()))
             .ReturnsAsync(expectedMovies);
 
-        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object);
+        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object, _mockMovieGenresRepository.Object);
         List<Movie> result = await moviesService.GetAllAsync(new QueryObject());
 
         Assert.That(result, Has.Count.EqualTo(2));
@@ -87,19 +89,25 @@ public class MoviesServiceTests {
     [Test]
     public async Task CreateAsync_ReturnsSuccessfulResultWithCreatedMovie() {
         var expectedMovie = new Movie { Id = 1, Title = "New Movie" };
-        var genre1 = new Genre { Id = 1, Name = "Action" };
-        var genre2 = new Genre { Id = 2, Name = "Action" };
+        
+        Genre[] genres = [
+            new() { Id = 1, Name = "Action" },
+            new() { Id = 2, Name = "Comedy" }
+        ]; 
 
         _mockMoviesRepository.Setup(repo => repo.CreateAsync(It.IsAny<Movie>()))
             .ReturnsAsync(expectedMovie);
 
         _mockGenresRepository.Setup(repo => repo.GetByIdAsync(1))
-            .ReturnsAsync(genre1);
+            .ReturnsAsync(genres[0]);
 
         _mockGenresRepository.Setup(repo => repo.GetByIdAsync(2))
-            .ReturnsAsync(genre2);
+            .ReturnsAsync(genres[1]);
 
-        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object);
+        _mockMovieGenresRepository.Setup(repo => repo.CreateAsync(It.IsAny<MovieGenre>()))
+            .ReturnsAsync((MovieGenre mg) => mg);
+
+        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object, _mockMovieGenresRepository.Object);
 
         var createMovieRequestDTO = new CreateMovieRequestDTO {
             Title = expectedMovie.Title,
@@ -126,7 +134,7 @@ public class MoviesServiceTests {
         _mockGenresRepository.Setup(repo => repo.GetByIdAsync(It.IsAny<int>()))
             .ReturnsAsync((Genre?)null);
 
-        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object);
+        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object, _mockMovieGenresRepository.Object);
 
         var createMovieRequestDTO = new CreateMovieRequestDTO {
             Title = expectedMovie.Title,
@@ -152,8 +160,11 @@ public class MoviesServiceTests {
 
         _mockGenresRepository.Setup(repo => repo.GetByIdAsync(2))
             .ReturnsAsync(genre2);
+        
+        _mockMovieGenresRepository.Setup(repo => repo.CreateAsync(It.IsAny<MovieGenre>()))
+            .ReturnsAsync((MovieGenre mg) => mg);
 
-        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object);
+        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object, _mockMovieGenresRepository.Object);
 
         var updateMovieRequestDTO = new UpdateMovieRequestDTO {
             Title = updatedMovie.Title,
@@ -185,7 +196,7 @@ public class MoviesServiceTests {
         _mockGenresRepository.Setup(repo => repo.GetByIdAsync(2))
             .ReturnsAsync(genre2);
 
-        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object);
+        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object, _mockMovieGenresRepository.Object);
 
         var updateMovieRequestDTO = new UpdateMovieRequestDTO {
             Title = updatedMovie.Title,
@@ -204,8 +215,6 @@ public class MoviesServiceTests {
     public async Task UpdateAsync_WhenGenreDoesNotExists_ReturnsFailedResult() {
         var existingMovie = new Movie { Id = 1, Title = "Existing Movie" };
         var updatedMovie = new Movie { Id = 1, Title = "Updated Movie" };
-        var genre1 = new Genre { Id = 1, Name = "Action" };
-        var genre2 = new Genre { Id = 2, Name = "Comedy" };
 
         _mockMoviesRepository.Setup(repo => repo.UpdateAsync(existingMovie.Id, It.IsAny<Movie>()))
             .ReturnsAsync(updatedMovie);
@@ -213,7 +222,7 @@ public class MoviesServiceTests {
         _mockGenresRepository.Setup(repo => repo.GetByIdAsync(It.IsAny<int>()))
             .ReturnsAsync((Genre?)null);
 
-        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object);
+        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object, _mockMovieGenresRepository.Object);
 
         var updateMovieRequestDTO = new UpdateMovieRequestDTO {
             Title = "Updated Movie",
@@ -234,7 +243,7 @@ public class MoviesServiceTests {
         _mockMoviesRepository.Setup(repo => repo.DeleteAsync(It.IsAny<int>()))
             .ReturnsAsync(movieToDelete);
 
-        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object);
+        var moviesService = new MoviesService(_mockMoviesRepository.Object, _mockGenresRepository.Object, _mockMovieGenresRepository.Object);
         Result<bool> result = await moviesService.DeleteAsync(1);
 
         using (Assert.EnterMultipleScope()) {

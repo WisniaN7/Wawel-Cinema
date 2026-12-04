@@ -84,7 +84,9 @@ builder.Services.AddCors(options => {
 builder.Services.AddScoped<IMoviesRepository, MoviesRepository>();
 builder.Services.AddScoped<IRepository<Review>, ReviewsRepository>();
 builder.Services.AddScoped<IRepository<Genre>, GenresRepository>();
+builder.Services.AddScoped<IJointRepository<MovieGenre>, MovieGenresRepository>();
 builder.Services.AddScoped<ITokenService, TokenService>();
+builder.Services.AddScoped<IMoviesService, MoviesService>();
 
 WebApplication app = builder.Build();
 app.UseCors(ANGULAR_CORS_POLICY);

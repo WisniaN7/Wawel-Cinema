@@ -22,6 +22,9 @@ public class AccountsController : ControllerBase {
     }
 
     [HttpPost("login")]
+    [ProducesResponseType<IEnumerable<NewUserDTO>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> Login([FromBody] LoginDTO loginDTO) {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -46,6 +49,9 @@ public class AccountsController : ControllerBase {
     }
 
     [HttpPost("register")]
+    [ProducesResponseType<NewUserDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status500InternalServerError)]
     public async Task<IActionResult> Register([FromBody] RegisterDTO registerDTO) {
         try {
             if (!ModelState.IsValid)

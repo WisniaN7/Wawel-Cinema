@@ -1,7 +1,9 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using FluentResults;
+using Microsoft.AspNetCore.Mvc;
 using Moq;
 using WawelCinema.Controllers;
 using WawelCinema.DTOs.Movies;
+using WawelCinema.Helpers;
 using WawelCinema.Interfaces;
 using WawelCinema.Models;
 
@@ -20,12 +22,12 @@ public class MoviesControllerTests {
             ReleaseDate = new DateOnly(2023, 1, 1)
         };
         
-        Mock<IMoviesService> mockRepository = new();
+        Mock<IMoviesService> mockService = new();
         
-        mockRepository.Setup(repo => repo.GetByIdAsync(expectedMovie.Id))
-            .ReturnsAsync(expectedMovie);
+        mockService.Setup(repo => repo.GetByIdAsync(expectedMovie.Id))
+            .ReturnsAsync(Result.Ok(expectedMovie));
         
-        MoviesController controller = new(mockRepository.Object);
+        MoviesController controller = new(mockService.Object);
         IActionResult result = await controller.GetMovieById(1);
         
         Assert.That(result, Is.InstanceOf<OkObjectResult>());
@@ -47,12 +49,12 @@ public class MoviesControllerTests {
     
     [Test]
     public async Task GetMovieById_WhenMovieDoesNotExist_ReturnsNotFoundResult() {
-        Mock<IMoviesService> mockRepository = new();
+        Mock<IMoviesService> mockService = new();
         
-        mockRepository.Setup(repo => repo.GetByIdAsync(It.IsAny<int>()))
-            .ReturnsAsync((Movie?)null);
+        mockService.Setup(service => service.GetByIdAsync(It.IsAny<int>()))
+            .ReturnsAsync(Result.Fail(FailConstants.MOVIE_NOT_FOUND));
         
-        MoviesController controller = new(mockRepository.Object);
+        MoviesController controller = new(mockService.Object);
         IActionResult result = await controller.GetMovieById(1);
         
         Assert.That(result, Is.InstanceOf<NotFoundResult>());

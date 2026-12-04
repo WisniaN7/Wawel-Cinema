@@ -10,10 +10,12 @@ namespace WawelCinema.Services;
 public class MoviesService : IMoviesService {
     private readonly IMoviesRepository _moviesRepository;
     private readonly IRepository<Genre> _genreRepository;
+    private readonly IJointRepository<MovieGenre> _movieGenresRepository;
 
-    public MoviesService(IMoviesRepository moviesRepository, IRepository<Genre> genreRepository) {
+    public MoviesService(IMoviesRepository moviesRepository, IRepository<Genre> genreRepository, IJointRepository<MovieGenre> movieGenresRepository) {
         _moviesRepository = moviesRepository;
         _genreRepository = genreRepository;
+        _movieGenresRepository = movieGenresRepository;
     }
 
     public Task<List<Movie>> GetAllAsync(QueryObject query) => _moviesRepository.GetAllAsync(query);
@@ -30,6 +32,8 @@ public class MoviesService : IMoviesService {
             return Result.Fail(genreValidationResult.Errors);
         
         Movie createdMovie = await _moviesRepository.CreateAsync(createMovieRequestDTO.ToMovie());
+        IEnumerable<Task<MovieGenre>> movieGenreTasks = createMovieRequestDTO.GenreIds.Select(genreId => _movieGenresRepository.CreateAsync(new MovieGenre { MovieId = createdMovie.Id, GenreId = genreId }));
+        await Task.WhenAll(movieGenreTasks);
         return Result.Ok(createdMovie);
     }
 
@@ -40,7 +44,16 @@ public class MoviesService : IMoviesService {
             return Result.Fail(genreValidationResult.Errors);
         
         Movie? movie = await _moviesRepository.UpdateAsync(id, updateMovieRequestDTO.ToMovie());
-        return movie is null ? Result.Fail(FailConstants.MOVIE_NOT_FOUND) : Result.Ok(movie);
+        
+        if (movie is null)
+            return Result.Fail(FailConstants.MOVIE_NOT_FOUND);
+        
+        IEnumerable<Task<MovieGenre?>> deleteGenresTasks = movie.MovieGenres.Select(movieGenre => _movieGenresRepository.DeleteAsync(movieGenre));
+        await Task.WhenAll(deleteGenresTasks);
+        IEnumerable<Task<MovieGenre>> addGenresTasks = updateMovieRequestDTO.GenreIds.Select(genreId => _movieGenresRepository.CreateAsync(new MovieGenre { MovieId = movie.Id, GenreId = genreId }));
+        await Task.WhenAll(addGenresTasks);
+        
+        return Result.Ok(movie);
     }
     
     public async Task<bool> DeleteAsync(int id) {

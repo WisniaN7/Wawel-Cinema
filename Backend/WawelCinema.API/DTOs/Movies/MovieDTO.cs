@@ -1,4 +1,4 @@
-﻿
+﻿using WawelCinema.DTOs.Genres;
 using WawelCinema.DTOs.Reviews;
 
 namespace WawelCinema.DTOs.Movies;
@@ -11,4 +11,5 @@ public class MovieDTO {
     public Uri? PosterUrl { get; init; }
     public DateOnly ReleaseDate { get; init; }
     public List<ReviewDTO> Reviews { get; init; } = [];
+    public List<GenreDTO> Genres { get; init; } = [];
 }

@@ -11,7 +11,8 @@ public static class MovieMapper {
         Duration = movie.Duration,
         PosterUrl = movie.PosterUrl,
         ReleaseDate = movie.ReleaseDate,
-        Reviews = movie.Reviews.Select(review => review.ToReviewDTO()).ToList()
+        Reviews = movie.Reviews.Select(review => review.ToReviewDTO()).ToList(),
+        Genres = movie.MovieGenres.Select(movieGenre => movieGenre.Genre.ToGenreDTO()).ToList(),
     };
 
     public static Movie ToMovie(this CreateMovieRequestDTO createMovieRequestDTO) => new() {

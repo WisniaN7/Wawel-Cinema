@@ -22,6 +22,8 @@ public class ReviewsController : ControllerBase {
     }
 
     [HttpGet]
+    [ProducesResponseType<IEnumerable<ReviewDTO>>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> GetReviews() {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -32,6 +34,9 @@ public class ReviewsController : ControllerBase {
     }
 
     [HttpGet("{id:int}")]
+    [ProducesResponseType<ReviewDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetReviewById([FromRoute] int id) {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -45,6 +50,9 @@ public class ReviewsController : ControllerBase {
     }
 
     [HttpPost("{movieId:int}")]
+    [ProducesResponseType<ReviewDTO>(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     public async Task<IActionResult> CreateReview([FromRoute] int movieId, [FromBody] CreateReviewRequestDTO createReviewRequestDTO) {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
@@ -68,6 +76,9 @@ public class ReviewsController : ControllerBase {
         return CreatedAtAction(nameof(GetReviewById), new { id = review.Id }, review.ToReviewDTO());
     }
 
+    [ProducesResponseType<ReviewDTO>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     [HttpPut("{id:int}")]
     public async Task<IActionResult> UpdateReview([FromRoute] int id, [FromBody] UpdateReviewRequestDTO updateReviewRequestDTO) {
         if (!ModelState.IsValid)
@@ -78,6 +89,9 @@ public class ReviewsController : ControllerBase {
     }
 
     [HttpDelete("{id:int}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> DeleteReview([FromRoute] int id) {
         if (!ModelState.IsValid)
             return BadRequest(ModelState);
